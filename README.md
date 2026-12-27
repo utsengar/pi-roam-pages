@@ -10,7 +10,7 @@
 [![Pi Roam plugin](https://img.shields.io/badge/Pi%20Roam-plugin-2a6580.svg)](https://github.com/earendil-works/pi/tree/main/apps/roam)
 [![Publishes to htmlbin](https://img.shields.io/badge/publishes%20to-htmlbin.dev-D93025.svg)](https://htmlbin.dev)
 
-![A pricing calculator page open in Pi Roam, with Preview, Code, version and Publish controls](docs/demo.png)
+![A pricing calculator page open in Pi Roam, with a preview and code switch and a Publish button](docs/demo.png)
 
 ```text
 You:    make me a seat pricing calculator
@@ -40,10 +40,10 @@ pi-roam plugin install git:github.com/utsengar/pi-roam-pages
 ## Quickstart
 
 1. Ask your agent for a page: *"make me a page comparing these three plans"*.
-2. Try it in **Preview**, read it in **Code**, step back through versions, or **Download** it.
+2. Switch between preview and code, step back through versions, or download it from the **⋯** menu.
 3. Say *"publish it"* or click **Publish**. The first time, approve with GitHub in your browser.
 4. Change it as often as you like. The public copy changes only when you publish again.
-5. Say *"take it down"* or click **Unpublish**. The page stays in your Pi.
+5. Say *"take it down"* or choose **Unpublish** in the **⋯** menu. The page stays in your Pi.
 
 ## Publishing with htmlbin
 

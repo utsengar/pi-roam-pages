@@ -9,21 +9,28 @@
 
 .bar,
 .versions,
-.modes,
+.end,
 .actions,
-.status {
+.live {
 	display: flex;
 	align-items: center;
 	gap: var(--semantic-dimension-space-gap-small);
 }
 
-.bar {
-	flex-wrap: wrap;
-	justify-content: space-between;
+.end {
+	margin-inline-start: auto;
 }
 
-.status {
-	flex-wrap: wrap;
+.versions {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.live {
+	gap: var(--semantic-dimension-space-gap-x-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-decoration: none;
 }
 
 .frame {
@@ -52,34 +59,29 @@
 	user-select: text;
 }
 
-.status {
-	min-block-size: var(--semantic-dimension-size-small);
+.card {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding: var(--semantic-dimension-space-padding-medium);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.cardLine {
+	overflow-wrap: anywhere;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-secondary);
 }
 
-.disclosure {
-	display: flex;
-	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-small);
+.actions {
+	align-self: stretch;
+	justify-content: flex-end;
 }
 
-.disclosure > :nth-child(n + 3) {
-	color: var(--semantic-color-text-secondary);
-}
-
-.publicLink {
-	overflow-wrap: anywhere;
-}
-
-.verificationCode {
-	align-self: start;
-	padding: var(--semantic-dimension-space-padding-small);
-	border-radius: var(--semantic-dimension-radius-small);
-	background: var(--semantic-color-background-secondary);
+.approve {
 	font: var(--semantic-typography-ui-primary);
-	font-family: var(--semantic-font-family-code);
-	letter-spacing: 0.08em;
 }
 
 .make {
@@ -92,15 +94,9 @@
 	font-family: var(--semantic-font-family-code);
 }
 
+/* A phone's bar is one row too: the words about the public copy go, its button and menu stay. */
 @media (width < 48rem) {
-	/* Two rows: the modes and the actions, then the versions. */
-	.versions {
-		order: 1;
-		flex-basis: 100%;
-		justify-content: center;
-	}
-
-	.status {
-		align-items: flex-start;
+	.live {
+		display: none;
 	}
 }

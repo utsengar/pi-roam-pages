@@ -1,13 +1,17 @@
-import { Button, IconButton, Text } from "@earendil-works/elanor-react";
+import { Button, IconButton, Menu, SegmentedControl, Text, Tooltip } from "@earendil-works/elanor-react";
 import {
 	type Access,
 	ChevronLeftIcon,
 	ChevronRightIcon,
+	CodeIcon,
 	ErrorLine,
+	MoreHorizIcon,
+	PublicIcon,
 	type ThingViewProps,
 	useAction,
 	useMessages,
 	useSheet,
+	VisibilityIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { PageKind, VersionRead } from "./contract.ts";
@@ -19,7 +23,12 @@ import { PublishSheet } from "./publish-sheet.tsx";
 
 export const PAGE_READ = ["newest", "publication"] as const;
 type Read = Access<typeof PageKind.contract, "read">;
+type Publish = Access<typeof PageKind.contract, "publishing">;
 
+/**
+ * The bar is the one agent tools share: preview or code at the start, one main action at the end (publish, update, or
+ * copy the link), and everything else behind ⋯.
+ */
 export function PageScreen({ held, route }: ThingViewProps<typeof PageKind, typeof PAGE_READ, PageRouteValue>) {
 	const { t } = useMessages(messages);
 	const sheet = useSheet();
@@ -31,86 +40,114 @@ export function PageScreen({ held, route }: ThingViewProps<typeof PageKind, type
 	const mode = route.value.mode;
 	const go = (version: number, nextMode = mode) =>
 		route.go({ version: version === newest.version ? "newest" : version, mode: nextMode });
+	const live = publication.status === "published" ? publication : undefined;
+	// The public copy shows the version on screen: the thing left to do with it is share the link.
+	const current = live !== undefined && live.sourceVersion === shown;
 	return (
 		<div className={styles.view} data-page-view={shown}>
 			<div className={styles.bar}>
-				<div className={styles.modes}>
-					<Button hierarchy={mode === "preview" ? "secondary" : "tertiary"} onClick={() => go(shown, "preview")}>
-						{t("preview")}
-					</Button>
-					<Button hierarchy={mode === "code" ? "secondary" : "tertiary"} onClick={() => go(shown, "code")}>
-						{t("code")}
-					</Button>
-				</div>
-				<div className={styles.versions}>
-					<IconButton aria-label={t("version", shown - 1)} disabled={shown <= 1} onClick={() => go(shown - 1)}>
-						<ChevronLeftIcon />
-					</IconButton>
-					<Text>{t("version", shown)}</Text>
-					<IconButton
-						aria-label={t("version", shown + 1)}
-						disabled={shown >= newest.version}
-						onClick={() => go(shown + 1)}
-					>
-						<ChevronRightIcon />
-					</IconButton>
-					{shown === newest.version ? null : (
-						<Button hierarchy="tertiary" onClick={() => go(newest.version)}>
-							{t("goToNewest")}
-						</Button>
-					)}
-				</div>
-				{read === undefined ? null : <Download read={read} version={shown} />}
-				{publish === undefined ? null : (
-					<Button onClick={() => sheet.open("publish")}>
-						{publication.status === "published" && publication.stale ? t("publishUpdate") : t("publish")}
-					</Button>
+				<SegmentedControl.Root<PageRouteValue["mode"]>
+					aria-label={t("viewModes")}
+					onValueChange={([next]) => {
+						if (next !== undefined) go(shown, next);
+					}}
+					value={[mode]}
+				>
+					<SegmentedControl.Item aria-label={t("preview")} title={t("preview")} value="preview">
+						<VisibilityIcon />
+					</SegmentedControl.Item>
+					<SegmentedControl.Item aria-label={t("code")} title={t("code")} value="code">
+						<CodeIcon />
+					</SegmentedControl.Item>
+				</SegmentedControl.Root>
+				{newest.version === 1 ? null : (
+					<div className={styles.versions}>
+						<IconButton
+							aria-label={t("version", shown - 1)}
+							disabled={shown <= 1}
+							hierarchy="tertiary"
+							onClick={() => go(shown - 1)}
+						>
+							<ChevronLeftIcon />
+						</IconButton>
+						<Text>{t("versionShort", shown)}</Text>
+						<IconButton
+							aria-label={t("version", shown + 1)}
+							disabled={shown >= newest.version}
+							hierarchy="tertiary"
+							onClick={() => go(shown + 1)}
+						>
+							<ChevronRightIcon />
+						</IconButton>
+					</div>
 				)}
+				<div className={styles.end}>
+					{live === undefined ? null : (
+						<a className={styles.live} href={live.url} rel="noreferrer" target="_blank">
+							<PublicIcon />
+							{current ? t("publicNow") : t("publicBehind", live.sourceVersion)}
+						</a>
+					)}
+					{current ? (
+						<CopyLink url={live.url} />
+					) : publish === undefined ? null : (
+						<Tooltip.Root>
+							<Tooltip.Trigger render={<Button onClick={() => sheet.open("publish")} />}>
+								{live === undefined ? t("publish") : t("update")}
+							</Tooltip.Trigger>
+							<Tooltip.Portal>
+								<Tooltip.Positioner sideOffset={4}>
+									<Tooltip.Popup>{t("publishHint")}</Tooltip.Popup>
+								</Tooltip.Positioner>
+							</Tooltip.Portal>
+						</Tooltip.Root>
+					)}
+					{read === undefined ? null : <More publish={publish} read={read} url={live?.url} version={shown} />}
+				</div>
 			</div>
 			{read === undefined ? null : mode === "code" ? (
 				<SourceCode read={read} version={shown} />
 			) : (
 				<PageFrame read={read} version={shown} />
 			)}
-			<div className={styles.status}>
-				{publication.status === "unpublished" ? (
-					<Text>{t("local")}</Text>
-				) : (
-					<>
-						<Text>
-							{publication.stale
-								? t("unpublishedChanges", newest.version)
-								: t("publishedFrom", publication.sourceVersion)}
-						</Text>
-						<a href={publication.url} target="_blank" rel="noreferrer">
-							{t("openLink")}
-						</a>
-						<Button hierarchy="tertiary" onClick={() => void navigator.clipboard.writeText(publication.url)}>
-							{t("copyLink")}
-						</Button>
-					</>
-				)}
-			</div>
 			{publish !== undefined && sheet.isOpen("publish") ? (
-				<PublishSheet
-					publish={publish}
-					version={shown}
-					published={
-						publication.status === "published" && publication.sourceVersion === shown ? publication : undefined
-					}
-					canUnpublish={publication.status === "published"}
-					onClose={sheet.close}
-				/>
+				<PublishSheet onClose={sheet.close} publish={publish} version={shown} />
 			) : null}
 		</div>
 	);
 }
 
-function Download({ read, version }: { read: Read; version: number }) {
+function CopyLink({ url }: { url: string }) {
 	const { t } = useMessages(messages);
-	const action = useAction(read);
-	const save = async () => {
-		const answer = await action.run((ctx) => read.readVersion({ version }, ctx));
+	const [copied, setCopied] = useState(false);
+	useEffect(() => {
+		if (!copied) return;
+		const timer = setTimeout(() => setCopied(false), 2000);
+		return () => clearTimeout(timer);
+	}, [copied]);
+	return (
+		<Button onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true))}>
+			{copied ? t("copied") : t("copyLink")}
+		</Button>
+	);
+}
+
+function More({
+	read,
+	publish,
+	url,
+	version,
+}: {
+	read: Read;
+	publish: Publish | undefined;
+	url: string | undefined;
+	version: number;
+}) {
+	const { t } = useMessages(messages);
+	const reading = useAction(read);
+	const publishing = useAction(publish);
+	const download = async () => {
+		const answer = await reading.run((ctx) => read.readVersion({ version }, ctx));
 		if (answer.kind !== "done") return;
 		const link = document.createElement("a");
 		link.href = URL.createObjectURL(new Blob([answer.value.html], { type: "text/html" }));
@@ -119,9 +156,33 @@ function Download({ read, version }: { read: Read; version: number }) {
 		setTimeout(() => URL.revokeObjectURL(link.href), 0);
 	};
 	return (
-		<Button hierarchy="tertiary" pending={action.pending} onClick={() => void save()}>
-			{t("download")}
-		</Button>
+		<>
+			<Menu.Root>
+				<Menu.Trigger render={<IconButton aria-label={t("more")} hierarchy="tertiary" />}>
+					<MoreHorizIcon />
+				</Menu.Trigger>
+				<Menu.Portal>
+					<Menu.Positioner align="end" sideOffset={4}>
+						<Menu.Popup>
+							<Menu.Item onClick={() => void download()}>{t("download")}</Menu.Item>
+							{url === undefined ? null : (
+								<>
+									<Menu.LinkItem closeOnClick href={url} rel="noreferrer" target="_blank">
+										{t("openPublic")}
+									</Menu.LinkItem>
+									{publish === undefined ? null : (
+										<Menu.Item onClick={() => void publishing.run((ctx) => publish.unpublish(ctx))}>
+											{t("unpublish")}
+										</Menu.Item>
+									)}
+								</>
+							)}
+						</Menu.Popup>
+					</Menu.Positioner>
+				</Menu.Portal>
+			</Menu.Root>
+			<ErrorLine text={publishing.error ?? reading.error} />
+		</>
 	);
 }
 
