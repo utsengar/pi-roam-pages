@@ -1,0 +1,31 @@
+{
+	"name": "@utsengar/pi-roam-pages",
+	"version": "0.1.0",
+	"type": "module",
+	"license": "MIT",
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"keywords": [
+		"pi-roam-plugin",
+		"pi-roam",
+		"htmlbin",
+		"html"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"description": "Ask for a web page and see it beside the chat. Publish a public copy to htmlbin.dev when you want.",
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/utsengar/pi-roam-pages.git",
+		"directory": "plugins/pages"
+	},
+	"homepage": "https://github.com/utsengar/pi-roam-pages#readme"
+}

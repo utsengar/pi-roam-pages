@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "utsengar.pages",
+	"version": "0.1.0",
+	"title": "Pages",
+	"description": "Ask for a web page and see it beside the chat. Publish a public copy to htmlbin.dev when you want.",
+	"icon": "code",
+	"requires": ["pi.harness", "pi.sign-in", "pi.secrets"]
+}

@@ -1,0 +1,106 @@
+.view {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.bar,
+.versions,
+.modes,
+.actions,
+.status {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.bar {
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+
+.status {
+	flex-wrap: wrap;
+}
+
+.frame {
+	display: block;
+	inline-size: 100%;
+	border: 0;
+}
+
+.fill {
+	flex: 1;
+	block-size: 100%;
+	min-block-size: 18rem;
+}
+
+.code {
+	flex: 1;
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-medium);
+	overflow: auto;
+	border: var(--semantic-dimension-stroke-small) solid var(--semantic-color-border-primary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-family: var(--semantic-font-family-code);
+	white-space: pre;
+	user-select: text;
+}
+
+.status {
+	min-block-size: var(--semantic-dimension-size-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.disclosure {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.disclosure > :nth-child(n + 3) {
+	color: var(--semantic-color-text-secondary);
+}
+
+.publicLink {
+	overflow-wrap: anywhere;
+}
+
+.verificationCode {
+	align-self: start;
+	padding: var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-secondary);
+	font: var(--semantic-typography-ui-primary);
+	font-family: var(--semantic-font-family-code);
+	letter-spacing: 0.08em;
+}
+
+.make {
+	display: flex;
+	min-block-size: 16rem;
+}
+
+.make textarea {
+	flex: 1;
+	font-family: var(--semantic-font-family-code);
+}
+
+@media (width < 48rem) {
+	/* Two rows: the modes and the actions, then the versions. */
+	.versions {
+		order: 1;
+		flex-basis: 100%;
+		justify-content: center;
+	}
+
+	.status {
+		align-items: flex-start;
+	}
+}
