@@ -2,6 +2,10 @@
 
 **Ask for a web page. It opens beside the chat. Say "publish" and get a link.**
 
+> **Publishing uses [htmlbin.dev](https://htmlbin.dev)**, a hosted service run by the author of this plugin. When you
+> publish, a copy of your page is uploaded there and is **public to anyone with the link**. Until then, it stays in your
+> Pi. htmlbin is currently the only publishing destination.
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Pi Roam plugin](https://img.shields.io/badge/Pi%20Roam-plugin-2a6580.svg)](https://github.com/earendil-works/pi/tree/main/apps/roam)
 [![Publishes to htmlbin](https://img.shields.io/badge/publishes%20to-htmlbin.dev-D93025.svg)](https://htmlbin.dev)
